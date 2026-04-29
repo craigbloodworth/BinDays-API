@@ -88,43 +88,30 @@ internal sealed partial class PlymouthCouncil : GovUkCollectorBase, ICollector
 			// Extract Session ID from Step 1 response content
 			var sessionId = SessionIdRegex().Match(clientSideResponse.Content).Groups[1].Value;
 
-			// Prepare request body as a JSON string
-			var requestBodyObject = new
-			{
-				formValues = new
+			var requestBody = $$"""
 				{
-					Section1 = new
-					{
-						postcode_search = new
-						{
-							name = "postcode_search",
-							type = "text",
-							id = "AF-Field-c627b676-e7a7-428c-9196-2e59b2a36100",
-							value_changed = true,
-							section_id = "AF-Section-f62c31c7-a20e-4cb7-bec2-ed2260daa14c",
-							label = "Postcode / Street Search (min 5 characters)",
-							value = postcode,
-							path = "root/addressDetails/postcode_search",
-							valid = true,
+					"formValues": {
+						"Section1": {
+							"postcode_search": {
+								"value": "{{postcode}}"
+							}
 						}
 					}
 				}
-			};
-			var requestBody = JsonSerializer.Serialize(requestBodyObject);
+				""";
 
-			var requestUrl = $"https://plymouth-self.achieveservice.com/apibroker/?api=RunLookup&id=560d5266e930f&sid={sessionId}";
-
-			var requestHeaders = new Dictionary<string, string> {
-				{"content-type", Constants.ApplicationJson},
-				{"cookie", requestCookies},
-			};
+			var requestUrl = $"https://plymouth-self.achieveservice.com/apibroker/runLookup?id=560d5266e930f&repeat_against=&noRetry=true&getOnlyTokens=undefined&log_id=&app_name=AF-Renderer::Self&sid={sessionId}";
 
 			var clientSideRequest = new ClientSideRequest
 			{
 				RequestId = 2,
 				Url = requestUrl,
 				Method = "POST",
-				Headers = requestHeaders,
+				Headers = new()
+				{
+					{ "content-type", Constants.ApplicationJson },
+					{ "cookie", requestCookies },
+				},
 				Body = requestBody,
 			};
 
